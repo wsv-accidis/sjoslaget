@@ -10,15 +10,12 @@
 </h1>
 
 <p>
-	ÄÄÄÄÄÄÄÄNTLIGEN - får vi tänka på höst, gula löv, regn, minttu, böljande vågor och karaoke - Sjöslag helt enkelt!
+	Snart är det dags för en underbar helg på Östersjön - och viktigast av allt är förstås att just DU är med oss! Bokningen är öppen fram till avgång, och det börjar bli riktigt bra
+	ordning på programmet, men håll utkik här och i våra sociala medier för alla viktiga uppdateringar.
 </p>
 
 <p>
-	Även om det som alltid händer roliga saker i Stockholm dagarna innan så äntrar vi den 4 oktober Baltic Queen med destination Tallinn. All information hittar du här och på våra sociala medier!
-</p>
-
-<p>
-	Bokningen öppnar 14 juni.
+	Den 4:e oktober avgår vi från Stockholm med Baltic Queen och siktet inställt mot Tallinn. Ombord väntar flera dagar med musik, kul och festligheter. Välkommen ombord!
 </p>
 
 <p>
@@ -42,6 +39,14 @@
 </div>
 -->
 
+<div class="available-cabins" *ngIf="cruiseIsUnlocked">
+	<h2>
+		Lediga hytter just nu!
+	</h2>
+
+	<availability-component></availability-component>
+</div>
+
 <div class="hashtag">
 	<a class="title-font" href="https://www.instagram.com/explore/tags/sjoslaget2024/">#sjoslaget2026</a>
 </div>
@@ -62,14 +67,6 @@
 	<img class="fancy-border" src="gfx/photos/teaser_45.jpg" alt="Sjöslaget"/>
 	<img class="fancy-border" src="gfx/photos/teaser_46.jpg" alt="Sjöslaget"/>
 	<img class="fancy-border" src="gfx/photos/teaser_02.jpg" alt="Sjöslaget"/>
-</div>
-
-<div class="available-cabins" *ngIf="cruiseIsUnlocked">
-	<h2>
-		Lediga hytter just nu!
-	</h2>
-
-	<availability-component></availability-component>
 </div>
 
 <div class="top-link">
