@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:developer' show log;
 import 'dart:math' show max, min;
 
-import 'package:flutter/material.dart' show AssetBundle;
+import 'package:flutter/services.dart' show AssetBundle;
 import 'package:gotland_frontend/data/article/article_repository.dart';
 import 'package:gotland_frontend/model/article.dart';
 import 'package:gotland_frontend/model/search_result.dart';

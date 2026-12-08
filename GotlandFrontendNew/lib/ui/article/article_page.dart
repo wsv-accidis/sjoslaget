@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:gotland_frontend/data/article/article_repository.dart';
 import 'package:gotland_frontend/service_locator.dart';
 import 'package:gotland_frontend/ui/article/article_widget.dart';
