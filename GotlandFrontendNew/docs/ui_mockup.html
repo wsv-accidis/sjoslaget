@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Absolut Gotland — Light-Mode Bento Mockup</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #F3F6F3;
+      --foreground: #0E2417;
+      --card: #FFFFFF;
+      --border: #D5E5D8;
+      --muted-foreground: #567361;
+      --primary: #006B2E;
+      --primary-foreground: #FFFFFF;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-4 sm:p-6">
+  <div class="max-w-6xl mx-auto space-y-4">
+    <!-- Host-themed Mockup Control Toolbar -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <div class="text-sm font-semibold">Absolut Gotland — Visuell skiss (Light Mode + Bento)</div>
+        <div class="text-xs text-[var(--muted-foreground)]">Växla eventfas och vy för att granska proportioner, färger och mobilprioritet.</div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Phase Switcher -->
+        <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 text-xs" role="tablist" aria-label="Eventfas">
+          <button onclick="setPhase('countdown')" id="phase-countdown" class="px-2.5 py-1.5 rounded-md font-medium transition-colors">Inför bokning</button>
+          <button onclick="setPhase('open')" id="phase-open" class="px-2.5 py-1.5 rounded-md font-medium transition-colors">Bokning öppen</button>
+          <button onclick="setPhase('onsite')" id="phase-onsite" class="px-2.5 py-1.5 rounded-md font-medium transition-colors">På plats</button>
+        </div>
+        <!-- Viewport Switcher -->
+        <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 text-xs" role="tablist" aria-label="Skärmstorlek">
+          <button onclick="setViewport('desktop')" id="vp-desktop" class="px-2.5 py-1.5 rounded-md font-medium transition-colors">Desktop</button>
+          <button onclick="setViewport('mobile')" id="vp-mobile" class="px-2.5 py-1.5 rounded-md font-medium transition-colors">Mobil (390 px)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Palette Swatch Reference Strip -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-wrap items-center gap-4 text-xs">
+      <span class="font-semibold text-[var(--muted-foreground)]">Färgtokens:</span>
+      <span class="inline-flex items-center gap-1.5"><span class="w-4 h-4 rounded border border-black/15" style="background:#F7FAF7"></span>Yta #F7FAF7</span>
+      <span class="inline-flex items-center gap-1.5"><span class="w-4 h-4 rounded border border-black/15" style="background:#FFFFFF"></span>Kort #FFFFFF</span>
+      <span class="inline-flex items-center gap-1.5"><span class="w-4 h-4 rounded border border-black/15" style="background:#EAF4EC"></span>Mjuk grön #EAF4EC</span>
+      <span class="inline-flex items-center gap-1.5"><span class="w-4 h-4 rounded border border-black/15" style="background:#D5EAD9"></span>Grön kant/pill #D5EAD9</span>
+      <span class="inline-flex items-center gap-1.5"><span class="w-4 h-4 rounded border border-black/15" style="background:#006B2E"></span>AG-grön #006B2E</span>
+      <span class="inline-flex items-center gap-1.5"><span class="w-4 h-4 rounded border border-black/15" style="background:#0E2417"></span>Text #0E2417</span>
+    </div>
+
+    <!-- Simulated Light-Mode Browser Canvas -->
+    <div id="preview-wrapper" class="mx-auto transition-all duration-200 w-full">
+      <div class="rounded-2xl overflow-hidden border shadow-sm" style="background:#F7FAF7; border-color:#D5E5D8; color:#0E2417;">
+
+        <!-- TOP HEADER (Desktop vs Mobile rendered dynamically) -->
+        <div id="mock-header"></div>
+
+        <!-- MAIN PAGE CONTAINER -->
+        <main id="mock-main" class="mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-5" style="max-width:1120px;">
+          <!-- Compact Hero (never 100vh) -->
+          <section id="mock-hero" class="flex flex-wrap items-end justify-between gap-4 pb-1"></section>
+
+          <!-- Asymmetric State-Aware Bento Grid -->
+          <section id="mock-bento"></section>
+
+          <!-- News Feed Preview Strip -->
+          <section class="pt-2 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-bold tracking-tight" style="color:#005424;">Senaste nytt</h2>
+              <a href="#nyheter" onclick="return false" class="text-xs font-semibold hover:underline" style="color:#006B2E;">Visa äldre nyheter →</a>
+            </div>
+            <div id="mock-news" class="grid gap-3"></div>
+          </section>
+        </main>
+
+        <!-- Mobile Bottom Nav (only shown in mobile viewport mode) -->
+        <div id="mock-bottom-nav"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentPhase = 'open';
+    let currentViewport = 'desktop';
+
+    const phaseData = {
+      countdown: {
+        badge: 'Nedräkning • Öppnar 14 mars kl. 18:00',
+        heroTitle: 'Välkommen till Absolut Gotland',
+        heroSub: 'Sveriges största studentfestival på Kneippbyn, 14–17 maj. Förbered ditt lag inför bokningssläppet.',
+        ctaLabel: 'Så bokar du',
+        primaryNavSlot: 'Bokning',
+        statusTag: 'Bokningssläpp',
+        statusTitle: '3 dagar, 14 timmar kvar',
+        statusBody: 'Lagledaren samlar in uppgifter för max 20 personer. Snabbast svar på kontrollfrågan ger högre köplats.',
+        statusCtaPrimary: 'Läs bokningsguiden',
+        statusCtaSecondary: 'Se stugkategorier',
+        metricLabel: 'Boende (kat. 0–5)',
+        metricValue: 'från 1 250 kr',
+        metricSub: 'Camping till lyxstuga · frukost ingår',
+        scheduleTitle: 'Program & färjetider',
+        scheduleItems: [
+          ['Tor 14 maj', 'Incheckning & öppning 14:00'],
+          ['Fre 15 maj', 'Kravall & aktiviteter på området'],
+          ['Sön 17 maj', 'Städning & buss till Visby hamn']
+        ]
+      },
+      open: {
+        badge: 'Bokningen är öppen',
+        heroTitle: 'Absolut Gotland • Kneippbyn',
+        heroSub: '1 000 studenter, fyra dagar på Gotland. Boka ert lag direkt eller jämför boendekategorier nedan.',
+        ctaLabel: 'Boka lag',
+        primaryNavSlot: 'Bokning',
+        statusTag: 'Öppen nu',
+        statusTitle: 'Anmäl ditt lag till årets AG',
+        statusBody: 'Välj önskad, lägsta och högsta stugkategori (0–5). Större flexibilitet ger högre chans till plats.',
+        statusCtaPrimary: 'Gå till bokningen',
+        statusCtaSecondary: 'Se alla priser',
+        metricLabel: 'Stugpriser per person',
+        metricValue: '1 250 – 2 890 kr',
+        metricSub: '6 kategorier + dagbiljetter (Rindi-rabatt)',
+        scheduleTitle: 'Snabbguide inför resa',
+        scheduleItems: [
+          ['Färja', 'Destination Gotland · Nynäshamn / Oskarshamn'],
+          ['Lagstorlek', '1–20 personer per bokning'],
+          ['Kost', 'Kött eller vegansk (gluten-/laktos-/nötfri)']
+        ]
+      },
+      onsite: {
+        badge: 'På plats • Fredag på Kneippbyn',
+        heroTitle: 'Just nu på Absolut Gotland',
+        heroSub: 'Snabbåtkomst till schema, bussavgångar, områdeskarta och sjukvård direkt i mobilen.',
+        ctaLabel: 'Schema',
+        primaryNavSlot: 'Program',
+        statusTag: 'Nästa på schemat',
+        statusTitle: '19:00 Buss mot Visby hamn · 20:30 Kravall',
+        statusBody: 'Stabstugan är öppen dygnet runt vid frågor om nycklar, dagbiljetter eller hittegods.',
+        statusCtaPrimary: 'Öppna hela schemat',
+        statusCtaSecondary: 'Buss- & färjetider',
+        metricLabel: 'Incheckning & område',
+        metricValue: 'Kneippbyn',
+        metricSub: 'Dagbiljett gäller 08:00–04:00 · fri elbilsparkering',
+        scheduleTitle: 'Kvällens hålltider',
+        scheduleItems: [
+          ['18:00', 'Middagsservering öppnar'],
+          ['19:00', 'Transferbuss Kneippbyn → Visby'],
+          ['20:30', 'Kravallstart i stora tältet']
+        ]
+      }
+    };
+
+    function render() {
+      const p = phaseData[currentPhase];
+      const isMobile = currentViewport === 'mobile';
+
+      // Resize simulated browser frame
+      const wrapper = document.getElementById('preview-wrapper');
+      wrapper.style.maxWidth = isMobile ? '390px' : '100%';
+
+      // Sync toolbar button states
+      ['countdown', 'open', 'onsite'].forEach(k => {
+        const el = document.getElementById('phase-' + k);
+        el.className = k === currentPhase
+          ? 'px-2.5 py-1.5 rounded-md font-medium bg-[var(--primary)] text-[var(--primary-foreground)]'
+          : 'px-2.5 py-1.5 rounded-md font-medium text-[var(--muted-foreground)]';
+      });
+      ['desktop', 'mobile'].forEach(k => {
+        const el = document.getElementById('vp-' + k);
+        el.className = k === currentViewport
+          ? 'px-2.5 py-1.5 rounded-md font-medium bg-[var(--primary)] text-[var(--primary-foreground)]'
+          : 'px-2.5 py-1.5 rounded-md font-medium text-[var(--muted-foreground)]';
+      });
+
+      // Render Header
+      const headerEl = document.getElementById('mock-header');
+      if (isMobile) {
+        headerEl.innerHTML = `
+          <header class="px-4 h-14 flex items-center justify-between border-b" style="background:#FFFFFF; border-color:#DCEBE0;">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold text-white" style="background:#006B2E;">AG</span>
+              <span class="text-sm font-bold tracking-tight" style="color:#005424;">Absolut Gotland</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button class="px-2.5 py-1.5 rounded-lg text-xs font-medium border" style="background:#F3F9F4; border-color:#CFE4D4; color:#0E2417;">Sök</button>
+              <button class="px-2.5 py-1.5 rounded-lg text-xs font-semibold" style="background:#FDECEC; color:#B42318;">SOS</button>
+            </div>
+          </header>
+        `;
+      } else {
+        headerEl.innerHTML = `
+          <header class="border-b" style="background:#FFFFFF; border-color:#DCEBE0;">
+            <div class="mx-auto px-6 h-16 flex items-center justify-between gap-4" style="max-width:1120px;">
+              <div class="flex items-center gap-6">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold text-white" style="background:#006B2E;">AG</span>
+                  <span class="text-sm font-bold tracking-tight" style="color:#005424;">Absolut Gotland</span>
+                </div>
+                <nav class="flex items-center gap-1 text-xs font-medium" style="color:#365341;">
+                  <span class="px-3 py-1.5 rounded-lg font-semibold" style="background:#EAF4EC; color:#005424;">Start</span>
+                  <span class="px-3 py-1.5 rounded-lg">Allt om AG</span>
+                  <span class="px-3 py-1.5 rounded-lg">${p.primaryNavSlot}</span>
+                  <span class="px-3 py-1.5 rounded-lg">Kontakt</span>
+                </nav>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs" style="background:#F7FAF7; border-color:#CFE4D4; color:#53705E;">
+                  <span>Sök i FAQ, regler, schema…</span>
+                </div>
+                <button class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white" style="background:#006B2E;">${p.ctaLabel}</button>
+              </div>
+            </div>
+          </header>
+        `;
+      }
+
+      // Render Compact Hero
+      document.getElementById('mock-hero').innerHTML = `
+        <div class="space-y-1.5 max-w-2xl">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold" style="background:#E3F2E7; color:#005B27;">
+            <span class="w-2 h-2 rounded-full" style="background:#008A3A;"></span>
+            <span>${p.badge}</span>
+          </div>
+          <h1 class="${isMobile ? 'text-xl' : 'text-2xl'} font-bold tracking-tight leading-snug" style="color:#004D21;">
+            ${p.heroTitle}
+          </h1>
+          <p class="text-xs sm:text-sm leading-relaxed" style="color:#3D5947;">
+            ${p.heroSub}
+          </p>
+        </div>
+      `;
+
+      // Render Asymmetric Bento Grid
+      const gridCols = isMobile ? 'grid-cols-1' : 'grid-cols-12';
+      const spanPrimary = isMobile ? '' : 'col-span-7';
+      const spanPhoto = isMobile ? '' : 'col-span-5';
+      const spanMetric = isMobile ? '' : 'col-span-4';
+      const spanSchedule = isMobile ? '' : 'col-span-5';
+      const spanQuick = isMobile ? '' : 'col-span-3';
+
+      const scheduleRows = p.scheduleItems.map(([k, v]) => `
+        <div class="flex items-baseline justify-between gap-3 py-1.5 border-b last:border-b-0 text-xs" style="border-color:#E5EFE7;">
+          <span class="font-semibold shrink-0" style="color:#005B27;">${k}</span>
+          <span class="text-right" style="color:#3D5947;">${v}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('mock-bento').innerHTML = `
+        <div class="grid ${gridCols} gap-3.5">
+          <!-- Tile 1: Primary Phase Status & CTA (Soft green tint) -->
+          <div class="${spanPrimary} rounded-2xl p-5 border flex flex-col justify-between gap-4" style="background:#EAF4EC; border-color:#CBE2D0;">
+            <div class="space-y-1.5">
+              <div class="text-xs font-semibold uppercase tracking-wide" style="color:#006B2E;">${p.statusTag}</div>
+              <div class="text-lg font-bold tracking-tight" style="color:#0E2417;">${p.statusTitle}</div>
+              <p class="text-xs leading-relaxed" style="color:#334F3E;">${p.statusBody}</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button class="px-4 py-2 rounded-xl text-xs font-semibold text-white" style="background:#006B2E;">${p.statusCtaPrimary}</button>
+              <button class="px-4 py-2 rounded-xl text-xs font-semibold border" style="background:#FFFFFF; border-color:#C3DEC9; color:#005424;">${p.statusCtaSecondary}</button>
+            </div>
+          </div>
+
+          <!-- Tile 2: Real Festival Photo Tile (Atmosphere inside grid, not full-screen) -->
+          <div class="${spanPhoto} rounded-2xl overflow-hidden border relative min-h-[170px] flex flex-col justify-end p-4" style="border-color:#CBE2D0; background:linear-gradient(135deg, #005424 0%, #1F7A45 52%, #7CC48E 100%);">
+            <div class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-xs font-medium" style="background:rgba(255,255,255,0.9); color:#004D21;">
+              Kneippbyn • Visby
+            </div>
+            <div class="rounded-xl p-3" style="background:rgba(255,255,255,0.92);">
+              <div class="text-xs font-bold" style="color:#004D21;">Fotokort i griden</div>
+              <div class="text-xs" style="color:#3D5947;">Stämningsfoto från Kneippbyn utan att blockera sidans innehåll.</div>
+            </div>
+          </div>
+
+          <!-- Tile 3: Pricing / Accommodation Summary -->
+          <div class="${spanMetric} rounded-2xl p-4 border flex flex-col justify-between gap-3" style="background:#FFFFFF; border-color:#DCEBE0;">
+            <div class="space-y-1">
+              <div class="text-xs font-semibold" style="color:#4E6B59;">${p.metricLabel}</div>
+              <div class="text-xl font-bold tracking-tight" style="color:#005424;">${p.metricValue}</div>
+              <div class="text-xs" style="color:#4E6B59;">${p.metricSub}</div>
+            </div>
+            <div class="text-xs font-semibold" style="color:#006B2E;">Jämför boenden →</div>
+          </div>
+
+          <!-- Tile 4: Schedule / Practical Highlights -->
+          <div class="${spanSchedule} rounded-2xl p-4 border flex flex-col justify-between gap-2" style="background:#FFFFFF; border-color:#DCEBE0;">
+            <div class="text-xs font-bold" style="color:#005424;">${p.scheduleTitle}</div>
+            <div>${scheduleRows}</div>
+          </div>
+
+          <!-- Tile 5 + 6 Stacked: Map & SOS Quick Access -->
+          <div class="${spanQuick} grid ${isMobile ? 'grid-cols-2' : 'grid-cols-1'} gap-3">
+            <div class="rounded-2xl p-3.5 border flex flex-col justify-between gap-1" style="background:#FFFFFF; border-color:#DCEBE0;">
+              <div class="text-xs font-bold" style="color:#005424;">Områdeskarta</div>
+              <div class="text-xs" style="color:#4E6B59;">Zoombar karta över Kneippbyn →</div>
+            </div>
+            <div class="rounded-2xl p-3.5 border flex flex-col justify-between gap-1" style="background:#FFF7F7; border-color:#F5D0CE;">
+              <div class="text-xs font-bold" style="color:#B42318;">SOS &amp; Sjukvård</div>
+              <div class="text-xs font-medium" style="color:#7A271A;">Ring jour: 076-110 75 57</div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Render News Strip
+      const newsEl = document.getElementById('mock-news');
+      newsEl.className = isMobile ? 'grid grid-cols-1 gap-3' : 'grid grid-cols-2 gap-3.5';
+      newsEl.innerHTML = `
+        <article class="rounded-2xl p-4 border space-y-1.5" style="background:#FFFFFF; border-color:#DCEBE0;">
+          <div class="flex items-center justify-between text-xs" style="color:#5B7766;">
+            <span class="font-semibold" style="color:#006B2E;">Nyhet</span>
+            <span>för 2 dagar sedan</span>
+          </div>
+          <div class="text-sm font-bold" style="color:#0E2417;">Buss- och färjetider uppdaterade</div>
+          <p class="text-xs leading-relaxed" style="color:#415E4C;">Rekommenderade avgångar med Destination Gotland finns nu samlade under Program.</p>
+        </article>
+        <article class="rounded-2xl p-4 border space-y-1.5" style="background:#FFFFFF; border-color:#DCEBE0;">
+          <div class="flex items-center justify-between text-xs" style="color:#5B7766;">
+            <span class="font-semibold" style="color:#006B2E;">Nyhet</span>
+            <span>för 1 vecka sedan</span>
+          </div>
+          <div class="text-sm font-bold" style="color:#0E2417;">Stugkategorier &amp; priser släppta</div>
+          <p class="text-xs leading-relaxed" style="color:#415E4C;">Kolla igenom kategori 0–5 med ditt lag innan bokningsnedräkningen drar igång.</p>
+        </article>
+      `;
+
+      // Mobile bottom navigation bar
+      const bottomNav = document.getElementById('mock-bottom-nav');
+      if (isMobile) {
+        bottomNav.innerHTML = `
+          <nav class="grid grid-cols-4 border-t px-2 py-2 text-center text-xs" style="background:#FFFFFF; border-color:#DCEBE0; color:#4E6B59;">
+            <div class="py-1 rounded-xl font-semibold" style="background:#EAF4EC; color:#005424;">Start</div>
+            <div class="py-1 rounded-xl">Allt om</div>
+            <div class="py-1 rounded-xl">${p.primaryNavSlot}</div>
+            <div class="py-1 rounded-xl">Kontakt</div>
+          </nav>
+        `;
+      } else {
+        bottomNav.innerHTML = '';
+      }
+    }
+
+    function setPhase(phase) {
+      currentPhase = phase;
+      render();
+    }
+
+    function setViewport(vp) {
+      currentViewport = vp;
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>

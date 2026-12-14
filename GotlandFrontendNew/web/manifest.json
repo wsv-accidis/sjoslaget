@@ -1,11 +1,11 @@
 {
-    "name": "gotland_frontend",
-    "short_name": "gotland_frontend",
+    "name": "Absolut Gotland",
+    "short_name": "Absolut Gotland",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#F7FAF7",
+    "theme_color": "#006B2E",
+    "description": "Absolut Gotland är en av Sveriges största och bästa studentfestivaler.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
